@@ -10,8 +10,10 @@ Entrada: data/interim (scripts 02, 03 e 06). Saída: data/processed/efeito_parci
 
 import pandas as pd
 
+from pedoclima.analise.base import CLIM, QUIM, carregar
 from pedoclima.analise.efeito_parcial import (
     ajustar,
+    efeito_misto,
     efeitos,
     log_se_assimetrica,
     padronizar,
@@ -19,36 +21,24 @@ from pedoclima.analise.efeito_parcial import (
 )
 from pedoclima.config import caminho
 
-d = caminho("interim")
-solo = pd.read_parquet(d / "bdsolos_sul_0_20cm.parquet")
-clima = pd.read_parquet(d / "clima_awc_pontos.parquet")
-ind = pd.read_parquet(d / "indices_climaticos_pontos.parquet")
-meses = [f"{m:02d}" for m in range(1, 13)]
-clima["P_anual"] = clima[[f"P_{m}" for m in meses]].sum(axis=1)
-clima["ETo_anual"] = clima[[f"ETo_{m}" for m in meses]].sum(axis=1)
-clima["Tmed_anual"] = clima[[f"Tmed_{m}" for m in meses]].mean(axis=1)
-df = solo.merge(clima[["id_ponto", "P_anual", "ETo_anual", "Tmed_anual"]], on="id_ponto").merge(
-    ind, on="id_ponto")
-
-QUIM = ["ph_h2o", "v_pct", "al", "ctc", "carbono", "p"]
-CLIM = ["Tmed_anual", "ETo_anual", "P_anual", "def_mm_z40", "exc_mm_z40", "sdii_mm",
-        "veranicos_10d_ano", "freq_seca_spei12", "r_spi3_oni"]
+df = carregar()
 CONTROLE = "argila + C(material_classe) + C(uso_classe)"
 MODELOS = {"bruto": "", "+ argila": "argila", "+ argila, material e uso": CONTROLE}
 
-# Classes raras/indeterminadas entram juntas para não gerar coeficientes instáveis
-df["material_classe"] = df["material_classe"].replace({"vulcânica ácida": "basalto"})
 df["argila"] = padronizar(df["argila"])
 for x in CLIM:
     df[x] = padronizar(df[x])
 
-res, part, sens, estr = [], [], [], []
+res, part, sens, estr, misto = [], [], [], [], []
 for y in QUIM:
     s = df.dropna(subset=[y, "argila", *CLIM]).copy()
     s = s[(s.material_classe != "indeterminado") & (s.uso_classe != "indeterminado")]
     s[y] = padronizar(log_se_assimetrica(s[y]))
     res.append(efeitos(s, y, CLIM, MODELOS))
     part.append(particao_r2(s, y, " + ".join(CLIM), CONTROLE))
+
+    # Sensibilidade: intercepto aleatório por levantamento em vez de erros agrupados
+    misto += [efeito_misto(s, y, x, CONTROLE) for x in CLIM]
 
     # Sensibilidade: grau de intemperismo e riqueza em ferro (indicador de basalto)
     si = s.dropna(subset=["fe2o3_0_100", "ki_0_100"]).copy()
@@ -57,6 +47,10 @@ for y in QUIM:
     sens.append(efeitos(si, y, CLIM, {
         "+ argila, material e uso": CONTROLE,
         "+ Fe2O3 e Ki": f"{CONTROLE} + fe2o3_0_100 + ki_0_100"}))
+
+    # Sensibilidade: só perfis de basalto (mesmo material, o clima ainda importa?)
+    sb = s[s.material_classe == "basalto"]
+    sens.append(efeitos(sb, y, CLIM, {"só basalto, + argila e uso": "argila + C(uso_classe)"}))
 
     # O efeito muda entre lavoura (corrigida) e solos sem correção?
     s["lavoura"] = (s.uso_classe == "lavoura").astype(int)
@@ -67,12 +61,12 @@ for y in QUIM:
                      "p_interacao": m.pvalues[f"{x}:lavoura"], "n": int(m.nobs)})
 
 res, part = pd.concat(res), pd.DataFrame(part)
-sens, estr = pd.concat(sens), pd.DataFrame(estr)
+sens, estr, misto = pd.concat(sens), pd.DataFrame(estr), pd.DataFrame(misto)
 
 out = caminho("processed")
 out.mkdir(parents=True, exist_ok=True)
 for nome, t in [("efeitos", res), ("particao_r2", part), ("sensibilidade", sens),
-                ("lavoura", estr)]:
+                ("lavoura", estr), ("misto", misto)]:
     t.to_csv(out / f"efeito_parcial_{nome}.csv", index=False)
 
 pd.set_option("display.width", 200)
@@ -81,3 +75,4 @@ print(tab[list(MODELOS)].to_string())
 print(part.round(3).to_string(index=False))
 print(sens.pivot_table(index=["y", "x"], columns="modelo", values="beta").round(2).to_string())
 print(estr.round(3).to_string(index=False))
+print(misto.round(3).to_string(index=False))

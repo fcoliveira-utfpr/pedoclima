@@ -13,7 +13,7 @@ src/pedoclima/
                           classes de material de origem, uso e vegetação (covariaveis.py)
   climate/                CAD = DTA × z e balanço hídrico (via agrometeorologiapy)
   gee/                    normais do BR-DWGD, AWC e amostragem em pontos no Earth Engine
-  analise/                efeito parcial do clima e partição da variância (etapa 1)
+  analise/                efeito parcial, modelo misto, partição da variância, XGBoost + SHAP (etapa 1)
   figuras.py              estilo e mapas base das figuras
 figuras/                  figuras, mapas e análises exploratórias (versionadas)
 data/interim/             produtos intermediários gerados pelos scripts (fora do git)
@@ -53,6 +53,8 @@ uv run python scripts/06_indices_climaticos.py       # balanço diário, SPI, SP
 uv run python scripts/07_figuras_indices.py          # figuras dos índices
 uv run python scripts/08_efeito_parcial_clima.py     # etapa 1: efeito parcial do clima (H1)
 uv run python scripts/09_figuras_efeito_parcial.py   # figuras da etapa 1
+uv run python scripts/10_ml_shap.py                  # XGBoost + SHAP, validação espacial
+uv run python scripts/11_figuras_ml.py               # figuras do XGBoost/SHAP
 uv run pytest
 ```
 
@@ -70,4 +72,6 @@ uv run pytest
 - **SPI:** MCKEE, T. B.; DOESKEN, N. J.; KLEIST, J. The relationship of drought frequency and duration to time scales. In: CONFERENCE ON APPLIED CLIMATOLOGY, 8., 1993, Anaheim. *Proceedings...* Boston: AMS, 1993. p. 179–184.
 - **SPEI:** VICENTE-SERRANO, S. M.; BEGUERÍA, S.; LÓPEZ-MORENO, J. I. A multiscalar drought index sensitive to global warming: the Standardized Precipitation Evapotranspiration Index. *Journal of Climate*, v. 23, n. 7, p. 1696–1718, 2010. DOI: [10.1175/2009JCLI2909.1](https://doi.org/10.1175/2009JCLI2909.1).
 - **Partição da variância:** BORCARD, D.; LEGENDRE, P.; DRAPEAU, P. Partialling out the spatial component of ecological variation. *Ecology*, v. 73, n. 3, p. 1045–1055, 1992. DOI: [10.2307/1940179](https://doi.org/10.2307/1940179).
+- **TreeSHAP:** LUNDBERG, S. M. et al. From local explanations to global understanding with explainable AI for trees. *Nature Machine Intelligence*, v. 2, p. 56–67, 2020. DOI: [10.1038/s42256-019-0138-9](https://doi.org/10.1038/s42256-019-0138-9).
+- **XGBoost:** CHEN, T.; GUESTRIN, C. XGBoost: a scalable tree boosting system. In: KDD '16, 2016. p. 785–794. DOI: [10.1145/2939672.2939785](https://doi.org/10.1145/2939672.2939785).
 - **Sedes municipais:** PRADO, K. S. *municipios-brasileiros* (dados do IBGE). Disponível em: <https://github.com/kelvins/municipios-brasileiros>.

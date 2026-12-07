@@ -64,3 +64,13 @@ def particao_r2(df: pd.DataFrame, y: str, bloco_clima: str, bloco_controle: str)
 def log_se_assimetrica(s: pd.Series, limiar: float = 1.0) -> pd.Series:
     """log1p quando a assimetria passa de `limiar` (Al³⁺, P, C, CTC)."""
     return np.log1p(s.clip(lower=0)) if s.skew() > limiar else s
+
+
+def efeito_misto(df: pd.DataFrame, y: str, x: str, controles: str,
+                 grupo: str = "trabalho") -> dict[str, float]:
+    """Mesmo modelo com intercepto aleatório por levantamento (REML)."""
+    m = smf.mixedlm(f"{y} ~ {x} + {controles}", data=df, groups=df[grupo]).fit(reml=True)
+    ic = m.conf_int().loc[x]
+    return {"y": y, "x": x, "beta": m.params[x], "ic_inf": ic[0], "ic_sup": ic[1],
+            "p": m.pvalues[x], "var_levantamento": float(m.cov_re.iloc[0, 0]),
+            "var_residual": float(m.scale), "n": int(m.nobs)}
