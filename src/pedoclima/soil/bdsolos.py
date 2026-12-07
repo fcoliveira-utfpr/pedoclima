@@ -25,6 +25,11 @@ COLUNAS = {
     "Uso Atual": "uso_atual",
     "Material de Origem": "material_origem",
     "Litologia": "litologia",
+    "Grupo Geológico": "grupo_geol",
+    "Formação Geológica": "formacao_geol",
+    "Fase de Vegetação Primária": "vegetacao_primaria",
+    "Fase de Relevo": "relevo",
+    "Atividade da argila": "atividade_argila",
     "UF": "uf",
     "Município": "municipio",
     "Altitude (m)": "altitude",
@@ -56,12 +61,17 @@ COLUNAS = {
     "Fósforo assimilável (mg/kg)": "p",
     "Carbono orgânico": "carbono",
     "Nitrogênio total": "n_total",
+    "Ataque sulfúrico - SiO2": "sio2",
+    "Ataque sulfúrico - Al2O3": "al2o3",
+    "Ataque sulfúrico - Fe2O3": "fe2o3",
+    "Ataque sulfúrico - SiO2 / Al2O3 (Ki)": "ki",
+    "Ataque sulfúrico - SiO2 / R2O3 (Kr)": "kr",
 }
 
 NUMERICAS = [
     "altitude", "topo_cm", "base_cm", "areia", "silte", "argila", "ph_h2o", "ph_kcl",
     "ph_cacl2", "ca", "mg", "ca_mg", "k", "na", "sb", "h", "al", "ctc", "v_pct", "m_pct",
-    "p", "carbono", "n_total",
+    "p", "carbono", "n_total", "sio2", "al2o3", "fe2o3", "ki", "kr",
 ]
 
 UFS_VALIDAS = {
@@ -204,9 +214,8 @@ def ler(
         df = df.drop(columns=["_pa", "lat_sd", "lon_sd", "fonte_sd"])
 
     df["dist_mun_km"] = _dist_km(df["lat"], df["lon"], df["lat_mun"], df["lon_mun"])
-    df["ano_coleta"] = pd.to_numeric(
-        df["data_coleta"].str.extract(r"(\d{4})\s*$")[0], errors="coerce"
-    )
+    ano = pd.to_numeric(df["data_coleta"].str.extract(r"(\d{4})\s*$")[0], errors="coerce")
+    df["ano_coleta"] = ano.where(ano.between(1940, 2026))
     df["id_ponto"] = "bds|" + df["trabalho"].astype(str) + "|" + df["perfil"].astype(str)
     df = df.drop(columns=["mun_norm"])
 
