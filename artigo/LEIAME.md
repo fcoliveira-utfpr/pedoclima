@@ -10,3 +10,10 @@ arraste a pasta inteira para um projeto existente. Compilador: pdfLaTeX (BibTeX 
 
 Citações no texto: `\cite{chave}` gera (AUTOR, ano) e `\citeonline{chave}` gera Autor (ano).
 Marcadores [INSERIR REFERÊNCIA] e [INSERIR VALOR] indicam pontos que dependem de literatura ou de análises ainda não feitas.
+
+## Compilar localmente
+
+`sh artigo/compilar.sh` compila e fica observando: a cada alteração salva em `.tex`, `.bib` ou
+figuras, o `main.pdf` é refeito (auxiliares em `build/`). `sh artigo/compilar.sh -1` compila uma
+vez. Requer TeX Live com abntex2 e latexmk. `main.pdf` e `build/` não vão para o git nem para o
+Overleaf.
