@@ -1,0 +1,70 @@
+\section{Material e métodos}
+
+\subsection{Área de estudo}
+
+A área de estudo compreende os estados do Paraná (PR), de Santa Catarina (SC) e do Rio Grande do Sul (RS), entre as latitudes de 22,5\,\textdegree S e 33,8\,\textdegree S. O clima é subtropical úmido, dos tipos Cfa nas terras baixas e Cfb no Planalto \cite{alvares2013}. Nos pontos amostrados, a precipitação anual normal (1991 a 2020) variou de 1.240 a 2.533 mm, a evapotranspiração de referência (ETo) anual de 933 a 1.475 mm e a temperatura média anual de 14,2 a 24,5\,\textdegree C.
+
+\subsection{Dados de solo}
+
+Os dados de solo vieram do BDSolos, publicado no repositório Redape \cite{bdsolos2026}, que reúne a descrição morfológica e as análises químicas e físicas de perfis de levantamentos pedológicos. Foram selecionados os perfis do PR, de SC e do RS com coordenadas. Os perfis sem coordenada em graus foram georreferenciados por conversão das coordenadas UTM (SAD69, fusos 21 a 23 S, escolhido o fuso mais próximo da sede municipal declarada) ou, na falta delas, pelas coordenadas do Brazilian Soil Dataset 2024 \cite{soildata2025}, pareadas pelo código do perfil. O resultado foram 683 perfis georreferenciados (204 no PR, 273 em SC e 206 no RS), de 36 levantamentos, com coleta entre 1964 e 2008 (mediana em 1980).
+
+Os atributos da camada de 0 a 20 cm foram obtidos pela média dos horizontes ponderada pela espessura de cada horizonte dentro da camada (eq. \ref{eq:media}):
+
+\begin{equation}
+\bar{X}_{0,20} = \frac{\sum_{i=1}^{n} X_i \, e_i}{\sum_{i=1}^{n} e_i}
+\label{eq:media}
+\end{equation}
+
+\noindent em que $\bar{X}_{0,20}$ é o valor do atributo na camada de 0 a 20 cm; $X_i$ é o valor do atributo no horizonte $i$; e $e_i$ é a espessura (cm) do horizonte $i$ contida entre 0 e 20 cm. Foram aceitas camadas com ao menos 50\,\% da espessura coberta por análises. Valores abaixo do limite de detecção foram substituídos pela metade do limite.
+
+Os atributos de resposta foram o pH em água, a saturação por bases (V, \%) e o Al$^{3+}$ (cmol$_c$\,kg$^{-1}$). A capacidade de troca de cátions (CTC), o carbono orgânico e o fósforo assimilável foram analisados de forma complementar. O material de origem foi classificado a partir dos campos de litologia, formação e grupo geológico e material de origem da descrição do perfil, nesta ordem de prioridade, nas classes basalto (incluindo as vulcânicas ácidas da Formação Serra Geral), pelito, arenito, rochas cristalinas e sedimentos recentes. O uso do solo no momento da coleta foi classificado a partir do campo de uso atual em lavoura, vegetação nativa, pastagem e reflorestamento. Os índices de intemperismo Ki e Kr e o teor de Fe$_2$O$_3$ do ataque sulfúrico foram calculados como médias ponderadas de 0 a 100 cm.
+
+\subsection{Dados climáticos e balanço hídrico}
+
+As variáveis climáticas vieram do BR-DWGD \cite{xavier2022}, grade diária de 0,1\,\textdegree{} com precipitação de 1961 a 2022 e ETo (Penman-Monteith FAO 56; \citeonline{allen1998}) e temperaturas de 1961 a julho de 2020, acessada no Google Earth Engine. As normais foram calculadas para 1991 a 2020. As séries diárias das 410 células que contêm perfis foram extraídas para os índices descritos a seguir.
+
+A capacidade de água disponível (CAD) foi obtida a partir do mapa de capacidade de água disponível dos solos do Brasil \cite{ana2021}, em que a água disponível (AWC, m$^3$\,m$^{-3}$) é a diferença entre a umidade na capacidade de campo e no ponto de murcha permanente estimadas por funções de pedotransferência \cite{saxton1986,saxton2006}, representativa de 0 a 120 cm (eq. \ref{eq:cad}):
+
+\begin{equation}
+\text{CAD} = \text{DTA} \cdot z = 10 \cdot \text{AWC} \cdot z
+\label{eq:cad}
+\end{equation}
+
+\noindent em que CAD é a capacidade de água disponível (mm); DTA é a disponibilidade total de água (mm\,cm$^{-1}$); AWC é a água disponível (m$^3$\,m$^{-3}$); e $z$ é a profundidade efetiva do sistema radicular (cm), avaliada em 20, 40, 60, 80 e 100 cm. A profundidade de 40 cm foi adotada como referência nas análises.
+
+O balanço hídrico sequencial diário de \citeonline{thornthwaite1955} foi calculado de 1990 a 2019, com o primeiro ano descartado para estabilização do armazenamento, usando a biblioteca agrometeorologiapy \cite{agrometeorologiapy}. Nos dias com precipitação ($P$) menor que a ETo, o armazenamento decai exponencialmente com o negativo acumulado (eq. \ref{eq:arm}):
+
+\begin{equation}
+\text{ARM}_t = \text{CAD} \cdot \exp\left(\frac{\text{NAc}_t}{\text{CAD}}\right)
+\label{eq:arm}
+\end{equation}
+
+\noindent em que $\text{ARM}_t$ é o armazenamento de água no solo no dia $t$ (mm); e $\text{NAc}_t$ é o negativo acumulado de $(P - \text{ETo})$ até o dia $t$ (mm). A deficiência hídrica (DEF) é a diferença entre a ETo e a evapotranspiração real, e o excedente (EXC) é a água que supera a CAD. Foram usados os totais anuais médios de DEF e EXC. Para comparação, o balanço climatológico mensal foi calculado com as normais.
+
+Os demais índices climáticos foram a frequência de meses com SPEI de 12 meses menor ou igual a $-1$ \cite{vicenteserrano2010}, o número anual de veranicos de 10 dias ou mais (dias consecutivos com $P < 1$ mm), a intensidade média da chuva nos dias com $P \geq 1$ mm (SDII) e a correlação de Spearman entre o SPI de 3 meses \cite{mckee1993} e o índice oceânico do Niño (ONI) de cada célula, como medida da teleconexão com o ENSO. O ONI e o MEI.v2 \cite{wolter2011} no ano da coleta também foram testados.
+
+\subsection{Análise estatística}
+
+O efeito de cada variável climática foi estimado por regressão linear com variáveis padronizadas (média zero e desvio padrão unitário), em três modelos de complexidade crescente (eq. \ref{eq:ols}):
+
+\begin{equation}
+y_{ij} = \beta_0 + \beta_c \, C_{ij} + \boldsymbol{\gamma}^\top \mathbf{Z}_{ij} + \varepsilon_{ij}
+\label{eq:ols}
+\end{equation}
+
+\noindent em que $y_{ij}$ é o atributo químico padronizado do perfil $i$ do levantamento $j$ (Al$^{3+}$, CTC, carbono e P em $\ln(1+y)$); $C_{ij}$ é a variável climática padronizada; $\beta_c$ é o efeito padronizado do clima; $\mathbf{Z}_{ij}$ são os controles, nenhum no modelo bruto, a argila no segundo modelo e a argila, o material de origem e o uso do solo no modelo completo; e $\varepsilon_{ij}$ é o erro. Os erros padrão foram agrupados por levantamento, porque os perfis de um mesmo levantamento compartilham laboratório, método e época. Como sensibilidade, o modelo completo foi ajustado com intercepto aleatório por levantamento (máxima verossimilhança restrita), com Fe$_2$O$_3$ e Ki como controles adicionais e apenas com perfis de basalto. Os modelos foram ajustados com o statsmodels \cite{seabold2010}.
+
+A variância explicada foi particionada entre o bloco climático (nove variáveis) e o bloco de controles pelo R$^2$ ajustado (eq. \ref{eq:part}; \citeonline{borcard1992}):
+
+\begin{equation}
+[a] = R^2_{C+Z} - R^2_{Z}, \qquad [c] = R^2_{C+Z} - R^2_{C}, \qquad [b] = R^2_{C} + R^2_{Z} - R^2_{C+Z}
+\label{eq:part}
+\end{equation}
+
+\noindent em que $[a]$ é a fração explicada só pelo clima; $[c]$ é a fração explicada só pelos controles; $[b]$ é a fração compartilhada; e $R^2_{C}$, $R^2_{Z}$ e $R^2_{C+Z}$ são os R$^2$ ajustados dos modelos com o clima, com os controles e com ambos.
+
+Para testar se a calagem apaga o efeito climático, foi incluída a interação entre a variável climática e um indicador de lavoura, controlando argila e material de origem. A forma da resposta foi avaliada pelo XGBoost \cite{chen2016}, com valores SHAP calculados pelo TreeSHAP \cite{lundberg2020} e agrupados por bloco de covariáveis. O desempenho preditivo foi avaliado por validação cruzada espacial em cinco grupos de blocos de 1\,\textdegree{} $\times$ 1\,\textdegree{} (65 blocos), comparando o XGBoost com a regressão linear.
+
+A robustez do efeito da ETo foi avaliada por cinco análises adicionais. A autocorrelação espacial dos atributos e dos resíduos do modelo completo foi medida pelo índice I de Moran com pesos dos oito vizinhos mais próximos e valor $p$ obtido por 999 permutações. O modelo completo foi reajustado com erros agrupados por bloco espacial de 1\,\textdegree{} e com uma tendência espacial quadrática em longitude e latitude. Para isolar solos sem calagem esperada, o modelo com argila e material de origem foi ajustado apenas com perfis sob vegetação nativa e sob vegetação nativa ou pastagem. Para aproximar o clima do período das coletas, a ETo, a precipitação e o balanço hídrico diário com $z = 40$ cm foram recalculados para 1961 a 1990 a partir das mesmas séries diárias. Por fim, a mediação do efeito da ETo pelo carbono orgânico foi testada pelo produto dos coeficientes ($a \cdot b$), em que $a$ é o efeito da ETo sobre o carbono e $b$ o efeito do carbono sobre o atributo controlando a ETo, com intervalo de confiança de 95\,\% por 1.000 reamostragens de levantamentos inteiros.
+
+Todo o processamento foi feito em Python, e o código e os dados derivados estão disponíveis no repositório do projeto (ver Disponibilidade de dados).

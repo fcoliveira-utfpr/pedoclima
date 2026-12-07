@@ -74,3 +74,54 @@ def efeito_misto(df: pd.DataFrame, y: str, x: str, controles: str,
     return {"y": y, "x": x, "beta": m.params[x], "ic_inf": ic[0], "ic_sup": ic[1],
             "p": m.pvalues[x], "var_levantamento": float(m.cov_re.iloc[0, 0]),
             "var_residual": float(m.scale), "n": int(m.nobs)}
+
+
+def moran_i(valores: np.ndarray, lon: np.ndarray, lat: np.ndarray, k: int = 8,
+            permutacoes: int = 999, semente: int = 0) -> dict[str, float]:
+    """I de Moran com pesos de k vizinhos mais próximos (linha padronizada) e valor p por
+    permutação (unilateral, autocorrelação positiva). Distâncias em graus com a longitude
+    corrigida pelo cosseno da latitude média."""
+    from scipy.spatial import cKDTree
+
+    z = np.asarray(valores, float) - np.mean(valores)
+    xy = np.column_stack([np.asarray(lon) * np.cos(np.radians(np.mean(lat))), np.asarray(lat)])
+    _, viz = cKDTree(xy).query(xy, k=k + 1)
+    viz = viz[:, 1:]  # descarta o próprio ponto
+
+    def estat(v):
+        return float(np.sum(v * v[viz].mean(axis=1)) / np.sum(v * v))
+
+    obs = estat(z)
+    rng = np.random.default_rng(semente)
+    nulos = np.array([estat(rng.permutation(z)) for _ in range(permutacoes)])
+    return {"moran_i": obs, "p": float((np.sum(nulos >= obs) + 1) / (permutacoes + 1)),
+            "esperado": -1 / (len(z) - 1), "k": k}
+
+
+def mediacao(df: pd.DataFrame, y: str, x: str, m: str, controles: str,
+             grupo: str = "trabalho", n_boot: int = 1000, semente: int = 0) -> dict[str, float]:
+    """Efeito indireto de x sobre y via m (a·b) e efeito direto, com intervalo de 95 %
+    por bootstrap de levantamentos inteiros (reamostra os grupos com reposição)."""
+    def coef(d):
+        a = smf.ols(f"{m} ~ {x} + {controles}", data=d).fit().params[x]
+        fit_b = smf.ols(f"{y} ~ {x} + {m} + {controles}", data=d).fit()
+        total = smf.ols(f"{y} ~ {x} + {controles}", data=d).fit().params[x]
+        return a * fit_b.params[m], fit_b.params[x], total
+
+    ind, dire, tot = coef(df)
+    grupos = df[grupo].unique()
+    rng = np.random.default_rng(semente)
+    por_grupo = {g: d for g, d in df.groupby(grupo)}
+    boot = []
+    for _ in range(n_boot):
+        amostra = pd.concat([por_grupo[g] for g in rng.choice(grupos, len(grupos))],
+                            ignore_index=True)
+        try:
+            boot.append(coef(amostra))
+        except Exception:  # noqa: BLE001, S112 — categoria ausente na reamostra
+            continue
+    b = np.array(boot)
+    return {"y": y, "x": x, "mediador": m, "indireto": ind, "direto": dire, "total": tot,
+            "prop_mediada": ind / tot, "ind_ic_inf": np.percentile(b[:, 0], 2.5),
+            "ind_ic_sup": np.percentile(b[:, 0], 97.5), "dir_ic_inf": np.percentile(b[:, 1], 2.5),
+            "dir_ic_sup": np.percentile(b[:, 1], 97.5), "n_boot": len(b), "n": len(df)}

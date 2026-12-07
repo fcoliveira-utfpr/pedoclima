@@ -38,6 +38,15 @@ gee:
   # Pasta onde os assets gerados pelo projeto devem ser salvos
   pasta_assets: projects/fcoliveira/assets/pedoclima
 
+mapeamento:
+  # Grade comum das covariáveis e dos mapas (graus, EPSG:4326 ~ SIRGAS 2000 nesta escala)
+  resolucao_graus: 0.01          # ~1 km; o erro de posição dos perfis é de 1–2 km
+  ano_uso: 1985                  # MapBiomas mais próximo das coletas (mediana ~1980)
+  atributos: [ph_h2o, v_pct, ctc, al]
+  quantis: [0.05, 0.5, 0.95]     # intervalo de predição de 90 %
+  geologia_ibge: https://geoftp.ibge.gov.br/informacoes_ambientais/geologia/levantamento_geologico/vetores/escala_250_mil/versao_2026/geol_area.zip
+  release_mapas: https://github.com/fcoliveira-utfpr/pedoclima/releases/download/mapas-v1
+
 # Fontes remotas: os dados brutos não ficam na máquina; são lidos direto destas URLs
 fontes:
   release: https://github.com/fcoliveira-utfpr/pedoclima/releases/download/dados-brutos-v1

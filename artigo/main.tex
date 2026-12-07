@@ -1,0 +1,37 @@
+% Artigo 1 do projeto pedoclima
+% Classe abntex2 (disponível no Overleaf) com citações autor-data ABNT (abntex2cite, alf).
+% Compilar com pdfLaTeX + BibTeX.
+
+\documentclass[article,12pt,oneside,a4paper,english,brazil]{abntex2}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,}, group-separator={.}}
+\usepackage[alf]{abntex2cite}
+
+\graphicspath{{figuras/}}
+
+\titulo{Marca climática na acidez da camada superficial dos solos do Sul do Brasil e seu apagamento pela calagem}
+\tituloestrangeiro{Climatic imprint on topsoil acidity in southern Brazil and its erasure by liming}
+\autor{[AUTORES]}
+\data{\the\year}
+
+\begin{document}
+
+\maketitle
+
+\input{secoes/00_resumo}
+\input{secoes/01_introducao}
+\input{secoes/02_material_metodos}
+\input{secoes/03_resultados_discussao}
+\input{secoes/04_conclusoes}
+\input{secoes/05_agradecimentos}
+
+\bibliography{referencias}
+
+\end{document}
