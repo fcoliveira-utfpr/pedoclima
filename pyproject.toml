@@ -1,0 +1,47 @@
+[project]
+name = "pedoclima"
+version = "0.1.0"
+description = "Controles climáticos e texturais da fertilidade dos solos da região Sul do Brasil"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Fabrício Correia de Oliveira" }]
+dependencies = [
+    "agrometeorologiapy>=1.4.0",
+    "matplotlib>=3.11.2",
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "pyarrow>=26.0.1",
+    "pyproj>=3.6,<3.7",
+    "pyyaml>=6.0",
+    "scipy>=1.17.1",
+]
+
+[project.optional-dependencies]
+# Extração de covariáveis no Google Earth Engine
+gee = ["earthengine-api>=1.0"]
+# Dados espaciais (pontos, recortes, rasters)
+spatial = ["geopandas>=0.14", "rasterio>=1.3", "shapely>=2.0"]
+# Etapas analíticas 1–3
+ml = [
+    "scikit-learn>=1.4",
+    "xgboost>=2.0",
+    "shap>=0.45",
+    "statsmodels>=0.14",
+    "scikit-fuzzy>=0.5",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff>=0.5", "jupyterlab>=4.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pedoclima"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100

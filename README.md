@@ -1,1 +1,68 @@
 # pedoclima
+
+Controles climáticos e texturais da fertilidade dos solos da região Sul do Brasil: uma abordagem com aprendizado de máquina. Veja a [proposta](proposta.md).
+
+## Estrutura
+
+```
+config/config.yaml        configuração central (área, camada, clima, CAD, GEE, URLs das fontes)
+scripts/                  etapas numeradas do processamento
+src/pedoclima/
+  fontes.py               URLs dos dados (releases do GitHub e URLs raw)
+  soil/                   leitores do BDSolos e do SoilData; harmonização para 0–20 cm
+  climate/                CAD = DTA × z e balanço hídrico (via agrometeorologiapy)
+  gee/                    normais do BR-DWGD, AWC e amostragem em pontos no Earth Engine
+  figuras.py              estilo e mapas base das figuras
+figuras/                  figuras, mapas e análises exploratórias (versionadas)
+data/interim/             produtos intermediários gerados pelos scripts (fora do git)
+tests/                    testes (pytest)
+```
+
+## Dados
+
+Os dados brutos **não ficam na máquina nem no git**: estão no release
+[`dados-brutos-v1`](https://github.com/fcoliveira-utfpr/pedoclima/releases/tag/dados-brutos-v1)
+e o código os lê direto pela URL (ver `fontes` em `config/config.yaml`). Os dados de clima e
+de AWC são processados no Google Earth Engine (projeto `mapbiomas-brazil`; assets gerados vão
+para `projects/fcoliveira/assets/pedoclima`).
+
+| Dado | Fonte | Uso no projeto |
+|---|---|---|
+| Perfis de solo com química completa (pH, Ca, Mg, K, Al, H, S, T, V, m, P, C) | BDSolos/Embrapa, Redape | Base química principal |
+| Perfis de solo harmonizados (pH, CTC, C, granulometria) e coordenadas | SoilData/MapBiomas | Coordenadas dos perfis do BDSolos (`sisb_id` = Código PA) |
+| Precipitação, Tmax, Tmin e ETo diárias, grade de 0,1° | BR-DWGD (Xavier et al., 2022) no GEE; séries dos pontos no release [`dados-gee-v1`](https://github.com/fcoliveira-utfpr/pedoclima/releases/tag/dados-gee-v1) | Normais, balanço hídrico diário, SPI, SPEI, veranicos |
+| Água disponível (AWC, cm³/cm³) por unidade de mapeamento | ANA, asset `projects/fcoliveira/assets/AWC_br` | DTA (mm/cm) = AWC × 10; CAD = DTA × z |
+| ONI e MEI.v2 mensais | NOAA CPC e NOAA PSL (lidos pela URL) | Teleconexão ENSO e ENSO no ano da coleta |
+| Sedes municipais (IBGE) | kelvins/municipios-brasileiros | Escolha do fuso UTM e controle de qualidade das coordenadas |
+| Limites das UFs | API de malhas do IBGE | Mapas |
+
+## Execução
+
+É necessário ter o [uv](https://docs.astral.sh/uv/) instalado.
+
+```bash
+uv sync --extra gee
+uv run python scripts/01_inventario_soildata.py      # inventário SoilData, 0–20 cm
+uv run python scripts/02_base_bdsolos.py             # base química BDSolos, 0–20 cm
+uv run python scripts/03_clima_awc_balanco.py        # clima (Xavier), AWC e balanço hídrico (GEE)
+uv run python scripts/04_figuras_exploratorias.py    # figuras em figuras/
+uv run python scripts/05_series_diarias_gee.py       # séries diárias (GEE) -> release dados-gee-v1
+uv run python scripts/06_indices_climaticos.py       # balanço diário, SPI, SPEI, veranicos, ENSO
+uv run python scripts/07_figuras_indices.py          # figuras dos índices
+uv run pytest
+```
+
+## Como citar as fontes
+
+- **BDSolos:** EMBRAPA. *Dados morfológicos e analíticos de solos do Brasil.* Redape, 2026. Versão 2. DOI: [10.48432/DDBVFO](https://doi.org/10.48432/DDBVFO). Licença CC BY-NC 4.0.
+- **SoilData:** MAPBIOMAS; SOILDATA. *Brazilian Soil Dataset 2024.* Repositório SoilData, 2025. Versão 3. DOI: [10.60502/SoilData/BCAV2B](https://doi.org/10.60502/SoilData/BCAV2B).
+- **BR-DWGD:** XAVIER, A. C.; SCANLON, B. R.; KING, C. W.; ALVES, A. I. New improved Brazilian daily weather gridded data (1961–2020). *International Journal of Climatology*, v. 42, n. 16, p. 8390–8404, 2022. DOI: [10.1002/joc.7731](https://doi.org/10.1002/joc.7731).
+- **Catálogo comunitário do GEE (BR-DWGD):** ROY, S.; MAJUMDAR, S.; SWETNAM, T. L. A community data commons for equitable Earth science. *Earth's Future*, v. 14, e2026EF009796, 2026. DOI: [10.1029/2026EF009796](https://doi.org/10.1029/2026EF009796).
+- **Balanço hídrico:** THORNTHWAITE, C. W.; MATHER, J. R. *The water balance.* Centerton: Drexel Institute of Technology, 1955. (Publications in Climatology, v. 8, n. 1).
+- **agrometeorologiapy:** DE OLIVEIRA, F. C. *agrometeorologiapy: agrometeorology formulas in Python.* Versão 1.4.0, 2026. Disponível em: <https://github.com/fcoliveira-utfpr/agrometeorologiapy>.
+- **AWC (água disponível):** AGÊNCIA NACIONAL DE ÁGUAS E SANEAMENTO BÁSICO (ANA). *Água disponível no solo.* Brasília: ANA. *(ano e link a confirmar)*.
+- **ONI:** NOAA CLIMATE PREDICTION CENTER. *Oceanic Niño Index (ONI).* Disponível em: <https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt>.
+- **MEI.v2:** WOLTER, K.; TIMLIN, M. S. El Niño/Southern Oscillation behaviour since 1871 as diagnosed in an extended multivariate ENSO index (MEI.ext). *International Journal of Climatology*, v. 31, n. 7, p. 1074–1087, 2011. DOI: [10.1002/joc.2336](https://doi.org/10.1002/joc.2336). Dados: <https://psl.noaa.gov/enso/mei/>.
+- **SPI:** MCKEE, T. B.; DOESKEN, N. J.; KLEIST, J. The relationship of drought frequency and duration to time scales. In: CONFERENCE ON APPLIED CLIMATOLOGY, 8., 1993, Anaheim. *Proceedings...* Boston: AMS, 1993. p. 179–184.
+- **SPEI:** VICENTE-SERRANO, S. M.; BEGUERÍA, S.; LÓPEZ-MORENO, J. I. A multiscalar drought index sensitive to global warming: the Standardized Precipitation Evapotranspiration Index. *Journal of Climate*, v. 23, n. 7, p. 1696–1718, 2010. DOI: [10.1175/2009JCLI2909.1](https://doi.org/10.1175/2009JCLI2909.1).
+- **Sedes municipais:** PRADO, K. S. *municipios-brasileiros* (dados do IBGE). Disponível em: <https://github.com/kelvins/municipios-brasileiros>.

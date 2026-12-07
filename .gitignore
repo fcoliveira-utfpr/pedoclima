@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Dados (versionar apenas a estrutura; dados grandes ficam fora do git)
+data/raw/*
+data/interim/*
+data/processed/*
+data/external/*
+!data/**/.gitkeep
+
+# Saídas
+*.tif
+
+# Credenciais
+.env
+*.json.key
+
+# macOS
+.DS_Store

@@ -1,0 +1,58 @@
+# Configuração central do projeto pedoclima
+
+area_estudo:
+  ufs: [PR, SC, RS]
+  # Caixa envolvente aproximada da região Sul (lon_min, lat_min, lon_max, lat_max)
+  bbox: [-57.7, -33.8, -48.0, -22.5]
+  crs: "EPSG:4674"  # SIRGAS 2000
+
+camada:
+  topo_cm: 0
+  base_cm: 20
+
+atributos_quimicos: [ph, v_pct, ctc, al, mo, p]
+
+clima:
+  # Xavier et al. (2022), BR-DWGD diário no GEE; T e ETo vão até 2020-07-31
+  colecao: projects/sat-io/open-datasets/BR-DWGD
+  inicio: "1991-01-01"
+  fim: "2020-08-01"   # exclusivo
+  # Séries diárias completas para índices (SPI, SPEI, veranicos, ENSO)
+  serie_inicio: "1961-01-01"
+  serie_fim_p: "2023-01-01"    # precipitação vai até 2022-12-31
+  serie_fim_eto: "2020-08-01"  # ETo, Tmax e Tmin vão até 2020-07-31
+  # Anos completos usados nas estatísticas do balanço diário e dos índices
+  anos_estatisticas: [1991, 2019]
+  # ETP do balanço: "eto" (Penman-Monteith do BR-DWGD) ou "thornthwaite" (agrometeorologiapy)
+  etp: eto
+
+balanco_hidrico:
+  # CAD (mm) = DTA (mm/cm) × z (cm); DTA = AWC (cm³/cm³) × 10
+  asset_awc: projects/fcoliveira/assets/AWC_br   # polígonos de solo com campo AWC
+  # Profundidades radiculares (cm) avaliadas progressivamente
+  z_raiz_cm: [20, 40, 60, 80, 100]
+
+gee:
+  # Projeto Cloud usado para processamento no Earth Engine
+  projeto: mapbiomas-brazil
+  # Pasta onde os assets gerados pelo projeto devem ser salvos
+  pasta_assets: projects/fcoliveira/assets/pedoclima
+
+# Fontes remotas: os dados brutos não ficam na máquina; são lidos direto destas URLs
+fontes:
+  release: https://github.com/fcoliveira-utfpr/pedoclima/releases/download/dados-brutos-v1
+  bdsolos: bd_solos_para_redape.csv.gz
+  soildata: brazilian-soil-dataset-2024.txt.gz
+  municipios: https://raw.githubusercontent.com/kelvins/municipios-brasileiros/main/csv/municipios.csv
+  # Séries diárias extraídas do GEE (release próprio, gerado pelo script 05)
+  release_gee: https://github.com/fcoliveira-utfpr/pedoclima/releases/download/dados-gee-v1
+  # Índices ENSO (NOAA)
+  oni: https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt
+  mei: https://psl.noaa.gov/enso/mei/data/meiv2.data
+
+caminhos:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  external: data/external
+  figuras: figuras
